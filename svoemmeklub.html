@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>Svømmeklubben · Line & Linda</title>
+<!-- App / hjemmeskærm -->
+<meta name="theme-color" content="#1a4fd6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Svømmeklub">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231a4fd6'/%3E%3Ccircle cx='66' cy='58' r='16' fill='%23fff'/%3E%3Cpath d='M22 104c16-12 28 8 44 8s28-20 44-8 28 8 44 8' stroke='%23fff' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M22 130c16-12 28 8 44 8s28-20 44-8 28 8 44 8' stroke='%23a9dcf5' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M78 64l40 16' stroke='%23fff' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --sans:'Space Grotesk', system-ui, sans-serif;
+    --ink:#082446;          /* mørkeblå – tekst & rammer */
+    --bg:#dff1fb;           /* lyseblå baggrund */
+    --card:#ffffff;
+    --card-alt:#eaf6fe;
+    --acc:#a9dcf5;          /* lyseblå accent */
+    --cobalt:#1a4fd6;       /* cobolt – Line */
+    --cobalt-deep:#0f3aa8;
+    --linda:#0c7cb8;        /* azur/havblå – Linda */
+    --deep:#082446;         /* mørkeblå */
+    --red:#e23b46;          /* røde detaljer */
+    --muted:#5a7592;
+    --shadow:5px 5px 0 var(--ink);
+    --shadow-sm:3px 3px 0 var(--ink);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--sans);font-weight:400;background:var(--bg);color:var(--ink);min-height:100vh}
+  h1,h2,h3{font-family:var(--sans);font-weight:700;line-height:1.02;letter-spacing:-.01em}
+  a{color:var(--cobalt);font-weight:600}
+  button{font-family:var(--sans);cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 70px}
+
+  /* ---------- Top bar ---------- */
+  header.topbar{border-bottom:3px solid var(--ink);background:var(--cobalt);position:sticky;top:0;z-index:1200;padding-top:env(safe-area-inset-top)}
+  .topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{height:38px;width:auto}
+  .brand-txt{font-family:var(--sans);font-weight:700;font-size:20px;line-height:1;color:#fff;text-transform:uppercase}
+  .brand-txt small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;color:#fff;opacity:.85;margin-top:3px}
+  .rightbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .userswitch{display:flex;align-items:center;gap:6px;font-size:12px}
+  .userswitch .lbl{font-size:10px;font-weight:700;letter-spacing:.1em;color:#fff;margin-right:2px}
+  .userswitch button{border:2.5px solid var(--ink);background:#fff;color:var(--ink);padding:5px 14px;border-radius:6px;font-size:13px;font-weight:700;box-shadow:var(--shadow-sm)}
+  .userswitch button.active[data-u="Line"]{background:var(--cobalt);color:#fff}
+  .userswitch button.active[data-u="Linda"]{background:var(--linda);color:#fff}
+  .sync-pill{font-size:10px;font-weight:700;letter-spacing:.06em;padding:6px 11px;border-radius:6px;border:2.5px solid var(--ink);color:var(--ink);background:#fff;white-space:nowrap;box-shadow:var(--shadow-sm)}
+  .sync-pill.ok{background:#8fe3b0}
+  .sync-pill.local{background:#ffe08a}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;text-align:center;padding:30px 0 10px;overflow:hidden}
+  .lanes{position:absolute;inset:0;z-index:0;opacity:.5}
+  .lanes .lane{position:absolute;left:0;right:0;height:0;border-top:3px dashed var(--cobalt)}
+  .hero-inner{position:relative;z-index:1}
+  .hero .kicker{font-size:12px;font-weight:700;letter-spacing:.30em;color:var(--cobalt);text-transform:uppercase}
+  .hero h1{font-size:clamp(52px,11vw,116px);margin:6px 0 6px;color:var(--deep);text-transform:uppercase;font-family:'Archivo Black',var(--sans);font-weight:400;letter-spacing:-.02em;line-height:.9;
+    text-shadow:4px 4px 0 var(--ink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+  .hero h1 span{color:var(--cobalt);display:inline-block;transform:rotate(-2.5deg)}
+  .hero .sub{font-size:15px;color:var(--ink);font-weight:600}
+  .hero-illus{display:flex;justify-content:center;margin:12px 0 2px}
+  .hero-illus svg{height:96px}
+
+  /* ---------- KPI row ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+  .kpi{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:18px 16px;box-shadow:var(--shadow);position:relative}
+  .kpi .lab{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .kpi .num{font-family:'Archivo Black',var(--sans);font-weight:400;font-size:40px;line-height:1;margin:8px 0 2px;color:var(--deep)}
+  .kpi .unit{font-size:13px;font-weight:700;color:var(--muted)}
+  .kpi.line{border-top:8px solid var(--cobalt)}
+  .kpi.linda{border-top:8px solid var(--linda)}
+  .kpi.total{border-top:8px solid var(--deep);background:var(--card-alt)}
+  .kpi.trips{border-top:8px solid var(--acc)}
+  .kpi .num.cobalt{color:var(--cobalt)}
+  .kpi .num.linda{color:var(--linda)}
+  @media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- Grid + cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:24px}
+  .card{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:22px;position:relative;box-shadow:var(--shadow)}
+  .card.full{grid-column:1/-1}
+  .card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .card-head .ic{height:44px;width:44px;flex:none;background:var(--acc);border:2.5px solid var(--ink);border-radius:9px;padding:6px;display:flex;align-items:center;justify-content:center}
+  .card-head .ic svg{width:100%;height:100%}
+  .card h3{font-size:22px;margin:0;color:var(--deep);text-transform:uppercase}
+  .card .stat{font-size:12px;font-weight:500;color:var(--muted)}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}.hero h1{text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:1.5px var(--ink)}}
+
+  /* inputs */
+  input[type=text],input[type=number],input[type=date],input[type=datetime-local],input[type=time],select{
+    font-family:var(--sans);font-size:15px;padding:11px 12px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink);width:100%;font-weight:600;height:46px}
+  input:focus,select:focus{outline:none;box-shadow:var(--shadow-sm)}
+  label.fld{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--ink);margin:0 0 5px;text-transform:uppercase}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .row>div{flex:1;min-width:130px}
+  .btn{background:var(--cobalt);color:#fff;border:2.5px solid var(--ink);border-radius:7px;padding:13px 18px;font-size:15px;font-weight:700;box-shadow:var(--shadow-sm);transition:transform .05s,box-shadow .05s}
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .btn.full{width:100%}
+  .btn.red{background:var(--red)}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn.ghost:hover{background:var(--card-alt)}
+  .whopick{display:flex;gap:10px}
+  .whopick button{flex:1;border:2.5px solid var(--ink);background:#fff;color:var(--ink);padding:11px;border-radius:7px;font-weight:700;font-size:15px;box-shadow:var(--shadow-sm)}
+  .whopick button.on[data-w="Line"]{background:var(--cobalt);color:#fff}
+  .whopick button.on[data-w="Linda"]{background:var(--linda);color:#fff}
+
+  /* streaks */
+  .streakwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .streakbox{border:2.5px solid var(--ink);border-radius:9px;padding:14px;text-align:center;background:var(--card-alt)}
+  .streakbox.line{border-bottom:7px solid var(--cobalt)}
+  .streakbox.linda{border-bottom:7px solid var(--linda)}
+  .streakbox .who{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .streakbox .big{font-family:'Archivo Black',var(--sans);font-weight:400;font-size:34px;line-height:1;margin:6px 0 2px}
+  .streakbox.line .big{color:var(--cobalt)}
+  .streakbox.linda .big{color:var(--linda)}
+  .streakbox .small{font-size:11px;color:var(--muted);font-weight:600}
+
+  /* calendar */
+  .calbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .calbar .mlabel{font-size:18px;font-weight:700;text-transform:capitalize}
+  .calbar button{border:2.5px solid var(--ink);background:#fff;border-radius:7px;width:38px;height:38px;font-size:18px;font-weight:700;box-shadow:var(--shadow-sm);color:var(--ink)}
+  .caldow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+  .caldow div{text-align:center;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cell{aspect-ratio:1/1;border:2px solid #cfe3f2;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 2px 2px;cursor:pointer;position:relative;transition:.08s}
+  .cell:hover{border-color:var(--ink)}
+  .cell.empty{border:none;background:transparent;cursor:default}
+  .cell.today{border-color:var(--ink);box-shadow:var(--shadow-sm)}
+  .cell .dnum{font-size:12px;font-weight:700}
+  .cell .dots{display:flex;gap:3px;margin-top:auto;margin-bottom:3px;flex-wrap:wrap;justify-content:center}
+  .cell .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
+  .cell .dot.line{background:var(--cobalt)}
+  .cell .dot.linda{background:var(--linda)}
+  .cell .cm{font-size:8.5px;font-weight:700;color:var(--muted);line-height:1}
+  .callegend{display:flex;gap:16px;margin-top:12px;font-size:12px;font-weight:600;flex-wrap:wrap}
+  .callegend span{display:inline-flex;align-items:center;gap:6px}
+  .callegend .dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink)}
+  .callegend .dot.line{background:var(--cobalt)}
+  .callegend .dot.linda{background:var(--linda)}
+
+  /* dage siden sidste tur */
+  .since-bar{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--card);border:3px solid var(--ink);border-left:10px solid var(--red);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow-sm);font-size:16px;font-weight:600;color:var(--ink)}
+  .since-bar svg{width:26px;height:26px;flex:none;color:var(--red)}
+  .since-bar b{font-family:'Archivo Black',var(--sans);font-weight:400;font-size:24px;color:var(--red);margin-right:4px}
+
+  /* countdown */
+  .cd-next{font-size:15px;font-weight:700;color:var(--deep);margin-bottom:12px}
+  .cd-next b{color:var(--cobalt)}
+  .cd-clock{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+  .cd-unit{background:var(--deep);border:2.5px solid var(--ink);border-radius:10px;padding:12px 6px 8px;min-width:74px;text-align:center;box-shadow:var(--shadow-sm)}
+  .cd-n{font-family:'Archivo Black',var(--sans);font-weight:400;font-size:34px;line-height:1;color:#fff}
+  .cd-l{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-top:5px}
+  .cd-sep{font-family:'Archivo Black',var(--sans);font-size:30px;color:var(--cobalt);align-self:center;padding-top:6px}
+  @media(max-width:560px){.cd-unit{min-width:60px;padding:9px 4px 6px}.cd-n{font-size:26px}.cd-sep{font-size:22px}}
+
+  /* log */
+  ul.log{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+  ul.log li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:2px solid #e3eef7}
+  ul.log li:last-child{border-bottom:none}
+  .tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;border:2px solid var(--ink);white-space:nowrap}
+  .tag.line{background:var(--cobalt);color:#fff}
+  .tag.linda{background:var(--linda);color:#fff}
+  .log .ldate{font-size:14px;font-weight:600;flex:1}
+  .log .lmeter{font-size:15px;font-weight:700;color:var(--deep)}
+  .log .del{background:transparent;border:none;color:var(--muted);font-size:16px;font-weight:700;padding:3px 8px;border-radius:6px}
+  .log .del:hover{background:#ffe0e2;color:var(--red)}
+  .empty-note{font-size:14px;color:var(--muted);font-weight:600;padding:10px 2px}
+
+  /* confetti + toast */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:3000;overflow:hidden}
+  .conf{position:absolute;width:11px;height:15px;top:-20px;will-change:transform,opacity}
+  #toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(30px);z-index:3100;
+    background:var(--deep);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:16px 26px;
+    font-size:17px;font-weight:700;box-shadow:var(--shadow);opacity:0;transition:.35s;text-align:center;max-width:90vw}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast .t-sub{font-size:13px;font-weight:600;opacity:.85;margin-top:3px}
+
+  footer{text-align:center;margin-top:34px;font-size:12px;color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="11" r="6" fill="#fff" stroke="#082446" stroke-width="2.5"/>
+        <path d="M6 24c4-3 7 2 11 2s7-5 11-2 7 2 11 2 7-5 11-2 7 2 11 2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M6 32c4-3 7 2 11 2s7-5 11-2 7 2 11 2 7-5 11-2 7 2 11 2" stroke="#a9dcf5" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M20 13l14 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-txt">Svømmeklubben<small>LINE &amp; LINDA</small></div>
+    </div>
+    <div class="rightbar">
+      <div class="userswitch">
+        <span class="lbl">JEG ER</span>
+        <button data-u="Line" onclick="setUser('Line')">Line</button>
+        <button data-u="Linda" onclick="setUser('Linda')">Linda</button>
+      </div>
+      <span id="sync-status" class="sync-pill local">Kun lokal</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="lanes">
+      <div class="lane" style="top:26%"></div>
+      <div class="lane" style="top:46%"></div>
+      <div class="lane" style="top:66%"></div>
+      <div class="lane" style="top:86%"></div>
+    </div>
+    <div class="hero-inner">
+      <div class="kicker">Baneopmåling · en tur ad gangen</div>
+      <h1>Op at <span>svømme</span></h1>
+      <div class="sub">Kryds af hver gang I har svømmet — så fejrer vi det.</div>
+      <div class="hero-illus">
+        <svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="20" r="8" fill="#1a4fd6" stroke="#082446" stroke-width="2.5"/>
+          <path d="M12 40c8-6 14 4 22 4s14-10 22-4 14 4 22 4 14-10 22-4" stroke="#1a4fd6" stroke-width="3" stroke-linecap="round"/>
+          <path d="M12 52c8-6 14 4 22 4s14-10 22-4 14 4 22 4 14-10 22-4" stroke="#0c7cb8" stroke-width="3" stroke-linecap="round"/>
+          <path d="M46 24l26 8" stroke="#082446" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi line">
+      <div class="lab">Line total</div>
+      <div class="num cobalt" id="kpi-line-km">0,0</div>
+      <div class="unit">km nogensinde · <span id="kpi-line-trips">0</span> ture</div>
+    </div>
+    <div class="kpi linda">
+      <div class="lab">Linda total</div>
+      <div class="num linda" id="kpi-linda-km">0,0</div>
+      <div class="unit">km nogensinde · <span id="kpi-linda-trips">0</span> ture</div>
+    </div>
+    <div class="kpi total">
+      <div class="lab">Samlet</div>
+      <div class="num" id="kpi-total-km">0,0</div>
+      <div class="unit">km i alt (<span id="kpi-total-m">0</span> m)</div>
+    </div>
+    <div class="kpi trips">
+      <div class="lab">Svømmeture i alt</div>
+      <div class="num" id="kpi-total-trips">0</div>
+      <div class="unit">gange i vandet</div>
+    </div>
+  </section>
+
+  <div class="since-bar" id="since-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span><b id="kpi-since">—</b> <span id="kpi-since-sub">ingen ture endnu</span></span>
+  </div>
+
+  <div class="grid">
+    <!-- Kommende aftaler + nedtælling -->
+    <section class="card full">
+      <div class="card-head">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#082446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Kommende aftaler</h3>
+      </div>
+      <div id="countdown-wrap">
+        <div class="cd-next" id="cd-next">Ingen kommende aftaler endnu</div>
+        <div class="cd-clock" id="cd-clock" style="display:none">
+          <div class="cd-unit"><div class="cd-n" id="cd-d">0</div><div class="cd-l">Dage</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-n" id="cd-h">0</div><div class="cd-l">Timer</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-n" id="cd-m">0</div><div class="cd-l">Min</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-n" id="cd-s">0</div><div class="cd-l">Sek</div></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <div style="flex:2;min-width:180px">
+          <label class="fld">Aftale</label>
+          <input type="text" id="ap-title" placeholder="fx Holdtræning i svømmehallen">
+        </div>
+        <div style="flex:1.4;min-width:180px">
+          <label class="fld">Hvornår</label>
+          <input type="datetime-local" id="ap-when">
+        </div>
+      </div>
+      <button class="btn full" onclick="addAppt()" style="background:var(--linda)">Tilføj aftale</button>
+      <ul class="log" id="appt-list" style="margin-top:14px;max-height:none"></ul>
+    </section>
+
+    <!-- Registrering -->
+    <section class="card">
+      <div class="card-head">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#082446" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <h3>Registrér svømmetur</h3>
+      </div>
+      <label class="fld">Hvem svømmede?</label>
+      <div class="whopick" id="whopick" style="margin-bottom:14px">
+        <button data-w="Line" onclick="pickWho('Line')">Line</button>
+        <button data-w="Linda" onclick="pickWho('Linda')">Linda</button>
+      </div>
+      <div class="row">
+        <div>
+          <label class="fld">Dato</label>
+          <input type="date" id="in-date">
+        </div>
+        <div>
+          <label class="fld">Meter svømmet</label>
+          <input type="number" id="in-meters" min="1" step="25" placeholder="fx 1000">
+        </div>
+      </div>
+      <button class="btn full" onclick="addSwim()">Registrér &amp; fejr</button>
+      <p class="stat" style="margin-top:12px">Tip: 1000 m = 1 km. Vælg dato hvis det ikke var i dag.</p>
+    </section>
+
+    <!-- Streaks -->
+    <section class="card">
+      <div class="card-head">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#082446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
+        <h3>Streaks</h3>
+      </div>
+      <p class="stat" style="margin:-6px 0 12px">Uger i træk med mindst én svømmetur (uge starter mandag).</p>
+      <div class="streakwrap">
+        <div class="streakbox line">
+          <div class="who">Line</div>
+          <div class="big" id="streak-line">0</div>
+          <div class="small">uger i træk · rekord <b id="streak-line-best">0</b></div>
+        </div>
+        <div class="streakbox linda">
+          <div class="who">Linda</div>
+          <div class="big" id="streak-linda">0</div>
+          <div class="small">uger i træk · rekord <b id="streak-linda-best">0</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kalender -->
+    <section class="card full">
+      <div class="card-head">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#082446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+        <h3>Svømmekalender</h3>
+      </div>
+      <div class="calbar">
+        <button onclick="calShift(-1)" aria-label="Forrige måned">‹</button>
+        <div class="mlabel" id="cal-label">—</div>
+        <button onclick="calShift(1)" aria-label="Næste måned">›</button>
+      </div>
+      <div class="caldow"><div>Man</div><div>Tir</div><div>Ons</div><div>Tor</div><div>Fre</div><div>Lør</div><div>Søn</div></div>
+      <div class="calgrid" id="cal-grid"></div>
+      <div class="callegend">
+        <span><span class="dot line"></span> Line</span>
+        <span><span class="dot linda"></span> Linda</span>
+        <span style="color:var(--muted)">Klik på en dag for at tilføje en tur</span>
+      </div>
+    </section>
+
+    <!-- Log -->
+    <section class="card full">
+      <div class="card-head">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#082446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+        <h3>Alle svømmeture</h3>
+      </div>
+      <ul class="log" id="log-list"></ul>
+    </section>
+  </div>
+
+  <footer>Svømmeklubben · Line &amp; Linda · data synkroniseres når live-synk er slået til</footer>
+</div>
+
+<div id="confetti"></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='svoemmeklub_v1';
+
+/* ============ LIVE-SYNK (Supabase) ============
+   Dedikeret Supabase-projekt til svømmeklubben (projekt nptpzigdlfrtgoveyzjn).
+   Kør SQL'en i opsætningsguiden for at oprette tabellen 'svoemmeklub'. */
+const SUPABASE_URL='https://nptpzigdlfrtgoveyzjn.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5wdHB6aWdkbGZydGdvdmV5empuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwNzg2MjEsImV4cCI6MjA5ODY1NDYyMX0.pots5fgygiJR_w8x0BuDQjoN4Y63c6FKLFnRtoyxVdk';
+const TABLE='svoemmeklub';
+const ROOM_ID='line-linda-2026';
+/* ================================================ */
+
+const clientId=Math.random().toString(36).slice(2);
+let sb=null,remoteTimer=null,applyingRemote=false;
+
+function uid(){return Math.random().toString(36).slice(2,9)}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function defaultState(){return{currentUser:'Line',swims:[],appts:[]}}
+function migrate(raw){const d=Object.assign(defaultState(),raw||{});if(!Array.isArray(d.swims))d.swims=[];if(!Array.isArray(d.appts))d.appts=[];return d}
+function load(){try{return migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){return defaultState()}}
+let state=load();
+let whoPick=state.currentUser;
+let calRef=new Date();calRef.setDate(1);
+
+function save(){localStorage.setItem(KEY,JSON.stringify(state));scheduleRemoteSave()}
+
+/* ---------- sync ---------- */
+function syncEnabled(){return /^https?:\/\//.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&window.supabase}
+function setSyncStatus(txt,cls){const el=document.getElementById('sync-status');if(el){el.textContent=txt;el.className='sync-pill '+cls}}
+function ingestRemote(d){applyingRemote=true;state=migrate(d);whoPick=state.currentUser;applyingRemote=false;localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+async function initSync(){
+  if(!syncEnabled()){setSyncStatus('Kun lokal','local');return}
+  try{
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    setSyncStatus('Forbinder…','local');
+    const {data,error}=await sb.from(TABLE).select('data').eq('id',ROOM_ID).maybeSingle();
+    if(error)throw error;
+    if(data&&data.data)ingestRemote(data.data);
+    else await sb.from(TABLE).upsert({id:ROOM_ID,data:state,updated_by:clientId});
+    sb.channel('swim-'+ROOM_ID).on('postgres_changes',{event:'*',schema:'public',table:TABLE,filter:'id=eq.'+ROOM_ID},p=>{
+      if(!p.new||p.new.updated_by===clientId)return;ingestRemote(p.new.data);
+    }).subscribe(s=>{if(s==='SUBSCRIBED')setSyncStatus('Synk aktiv','ok')});
+  }catch(e){console.error(e);setSyncStatus('Synk-fejl – kun lokal','local')}
+}
+function scheduleRemoteSave(){
+  if(!sb||applyingRemote)return;clearTimeout(remoteTimer);
+  remoteTimer=setTimeout(()=>{sb.from(TABLE).upsert({id:ROOM_ID,data:state,updated_at:new Date().toISOString(),updated_by:clientId}).then(({error})=>{if(error)console.error(error)})},600);
+}
+
+/* ---------- user / who ---------- */
+function setUser(u){state.currentUser=u;whoPick=u;save();renderUser()}
+function pickWho(w){whoPick=w;renderWho()}
+function renderUser(){
+  document.querySelectorAll('.userswitch button').forEach(b=>b.classList.toggle('active',b.dataset.u===state.currentUser));
+  renderWho();
+}
+function renderWho(){document.querySelectorAll('#whopick button').forEach(b=>b.classList.toggle('on',b.dataset.w===whoPick))}
+
+/* ---------- add / delete ---------- */
+function addSwim(){
+  const date=document.getElementById('in-date').value||todayStr();
+  const m=parseInt(document.getElementById('in-meters').value,10);
+  if(!m||m<=0){toast('Skriv antal meter først','fx 1000 m');return}
+  state.swims.push({id:uid(),who:whoPick,date:date,meters:m});
+  save();
+  document.getElementById('in-meters').value='';
+  renderAll();
+  celebrate(whoPick,m,date);
+}
+function delSwim(id){state.swims=state.swims.filter(s=>s.id!==id);save();renderAll()}
+
+/* ---------- aftaler ---------- */
+function addAppt(){
+  const title=document.getElementById('ap-title').value.trim();
+  const when=document.getElementById('ap-when').value;
+  if(!title){toast('Skriv en titel på aftalen');return}
+  if(!when){toast('Vælg dato og tid');return}
+  state.appts.push({id:uid(),title:title,when:when});
+  save();
+  document.getElementById('ap-title').value='';document.getElementById('ap-when').value='';
+  renderAppts();renderCountdown();
+}
+function delAppt(id){state.appts=state.appts.filter(a=>a.id!==id);save();renderAppts();renderCountdown()}
+function nextAppt(){
+  const now=Date.now();
+  return state.appts.map(a=>({...a,t:new Date(a.when).getTime()}))
+    .filter(a=>a.t>now).sort((x,y)=>x.t-y.t)[0]||null;
+}
+function fmtWhen(w){const d=new Date(w);return d.getDate()+'. '+MONTHS[d.getMonth()]+' '+d.getFullYear()+' kl. '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')}
+function renderAppts(){
+  const ul=document.getElementById('appt-list');ul.innerHTML='';
+  const rows=[...state.appts].sort((a,b)=>new Date(a.when)-new Date(b.when));
+  if(!rows.length){ul.innerHTML='<li class="empty-note">Ingen aftaler endnu — tilføj den næste ovenfor.</li>';return}
+  const now=Date.now();
+  rows.forEach(a=>{
+    const past=new Date(a.when).getTime()<now;
+    const li=document.createElement('li');
+    li.style.opacity=past?'.5':'1';
+    li.innerHTML='<span class="tag" style="background:'+(past?'#9db6cc':'var(--cobalt)')+';color:#fff">'+(past?'Overstået':'Kommende')+'</span>'
+      +'<span class="ldate"><b>'+escapeHtml(a.title)+'</b><br><span style="font-size:12px;color:var(--muted);font-weight:600">'+fmtWhen(a.when)+'</span></span>'
+      +'<button class="del" title="Slet" onclick="delAppt(\''+a.id+'\')">×</button>';
+    ul.appendChild(li);
+  });
+}
+function renderCountdown(){
+  const nx=nextAppt();
+  const clock=document.getElementById('cd-clock'),lbl=document.getElementById('cd-next');
+  if(!nx){clock.style.display='none';lbl.textContent='Ingen kommende aftaler endnu';return}
+  clock.style.display='flex';
+  lbl.innerHTML='Næste: <b>'+escapeHtml(nx.title)+'</b> · '+fmtWhen(nx.when);
+  let diff=Math.max(0,nx.t-Date.now());
+  const d=Math.floor(diff/86400000);diff-=d*86400000;
+  const h=Math.floor(diff/3600000);diff-=h*3600000;
+  const m=Math.floor(diff/60000);diff-=m*60000;
+  const s=Math.floor(diff/1000);
+  document.getElementById('cd-d').textContent=d;
+  document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* dage siden sidste svømmetur (uanset hvem) */
+function daysSinceLast(){
+  if(!state.swims.length)return null;
+  const last=state.swims.map(s=>s.date).sort().pop();
+  const[y,mo,d]=last.split('-').map(Number);
+  const lastD=Date.UTC(y,mo-1,d)/86400000;
+  const t=(()=>{const[Y,M,D]=todayStr().split('-').map(Number);return Date.UTC(Y,M-1,D)/86400000})();
+  return{days:Math.max(0,t-lastD),date:last};
+}
+function renderSince(){
+  const el=document.getElementById('kpi-since');if(!el)return;
+  const r=daysSinceLast();
+  if(!r){el.textContent='—';document.getElementById('kpi-since-sub').textContent='ingen ture endnu';return}
+  el.textContent=r.days;
+  document.getElementById('kpi-since-sub').textContent=r.days===0?'svømmet i dag!':(r.days===1?'dag siden sidste tur':'dage siden sidste tur');
+}
+
+/* ---------- calc ---------- */
+function totalM(who){return state.swims.filter(s=>!who||s.who===who).reduce((a,s)=>a+(s.meters||0),0)}
+function tripCount(who){return state.swims.filter(s=>!who||s.who===who).length}
+function fmtKm(m){return (m/1000).toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:2})}
+
+/* Streak = uger i træk med mindst én svømmetur (uge starter mandag) */
+function mondayNum(ds){
+  const[y,mo,d]=ds.split('-').map(Number);
+  const g=Date.UTC(y,mo-1,d)/86400000;
+  const iso=(new Date(Date.UTC(y,mo-1,d)).getUTCDay()+6)%7; // 0=mandag
+  return g-iso; // dagnummer for ugens mandag
+}
+function streaks(who){
+  const weeks=[...new Set(state.swims.filter(s=>s.who===who).map(s=>mondayNum(s.date)))].sort((a,b)=>a-b);
+  if(!weeks.length)return{cur:0,best:0};
+  let best=1,run=1;
+  for(let i=1;i<weeks.length;i++){run=(weeks[i]-weeks[i-1]===7)?run+1:1;best=Math.max(best,run)}
+  // aktuel: rækken der ender ved seneste uge – tæller kun hvis det er denne uge eller sidste uge
+  const t=mondayNum(todayStr());const last=weeks[weeks.length-1];
+  let cur=0;
+  if(t-last<=7){cur=1;for(let i=weeks.length-1;i>0;i--){if(weeks[i]-weeks[i-1]===7)cur++;else break}}
+  return{cur,best};
+}
+
+/* ---------- render ---------- */
+function renderKPIs(){
+  document.getElementById('kpi-line-km').textContent=fmtKm(totalM('Line'));
+  document.getElementById('kpi-linda-km').textContent=fmtKm(totalM('Linda'));
+  document.getElementById('kpi-total-km').textContent=fmtKm(totalM());
+  document.getElementById('kpi-total-m').textContent=totalM().toLocaleString('da-DK');
+  document.getElementById('kpi-line-trips').textContent=tripCount('Line');
+  document.getElementById('kpi-linda-trips').textContent=tripCount('Linda');
+  document.getElementById('kpi-total-trips').textContent=tripCount();
+}
+function renderStreaks(){
+  const l=streaks('Line'),d=streaks('Linda');
+  document.getElementById('streak-line').textContent=l.cur;
+  document.getElementById('streak-line-best').textContent=l.best;
+  document.getElementById('streak-linda').textContent=d.cur;
+  document.getElementById('streak-linda-best').textContent=d.best;
+}
+const MONTHS=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+function renderCal(){
+  const y=calRef.getFullYear(),mo=calRef.getMonth();
+  document.getElementById('cal-label').textContent=MONTHS[mo]+' '+y;
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  const first=new Date(y,mo,1);let lead=(first.getDay()+6)%7; // mandag=0
+  const days=new Date(y,mo+1,0).getDate();
+  for(let i=0;i<lead;i++){const c=document.createElement('div');c.className='cell empty';grid.appendChild(c)}
+  for(let d=1;d<=days;d++){
+    const ds=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const sw=state.swims.filter(s=>s.date===ds);
+    const c=document.createElement('div');c.className='cell'+(ds===todayStr()?' today':'');
+    let dots='';const mTot=sw.reduce((a,s)=>a+s.meters,0);
+    if(sw.some(s=>s.who==='Line'))dots+='<span class="dot line"></span>';
+    if(sw.some(s=>s.who==='Linda'))dots+='<span class="dot linda"></span>';
+    c.innerHTML='<div class="dnum">'+d+'</div><div class="dots">'+dots+'</div>'+(mTot?'<div class="cm">'+mTot+'m</div>':'');
+    c.onclick=()=>calAdd(ds);
+    grid.appendChild(c);
+  }
+}
+function calShift(n){calRef.setMonth(calRef.getMonth()+n);renderCal()}
+function calAdd(ds){
+  const m=prompt('Antal meter svømmet '+ds+' (som '+whoPick+'):');
+  if(m===null)return;const n=parseInt(m,10);
+  if(!n||n<=0){toast('Ugyldigt antal meter');return}
+  state.swims.push({id:uid(),who:whoPick,date:ds,meters:n});save();renderAll();celebrate(whoPick,n,ds);
+}
+function renderLog(){
+  const ul=document.getElementById('log-list');ul.innerHTML='';
+  const rows=[...state.swims].sort((a,b)=>b.date.localeCompare(a.date)||0);
+  if(!rows.length){ul.innerHTML='<li class="empty-note">Ingen svømmeture endnu — registrér den første ovenfor.</li>';return}
+  rows.forEach(s=>{
+    const li=document.createElement('li');
+    const cls=s.who==='Line'?'line':'linda';
+    li.innerHTML='<span class="tag '+cls+'">'+s.who+'</span>'
+      +'<span class="ldate">'+fmtDate(s.date)+'</span>'
+      +'<span class="lmeter">'+s.meters+' m</span>'
+      +'<button class="del" title="Slet" onclick="delSwim(\''+s.id+'\')">×</button>';
+    ul.appendChild(li);
+  });
+}
+function fmtDate(ds){const[y,m,d]=ds.split('-').map(Number);return d+'. '+MONTHS[m-1]+' '+y}
+
+function renderAll(){renderUser();renderKPIs();renderSince();renderStreaks();renderCal();renderLog();renderAppts();renderCountdown()}
+
+/* ---------- celebrate ---------- */
+const MSGS=['Flot svømmet!','Sådan!','Endnu en tur i kassen!','I er i gang!','Baner banket af!','Vandhunde!','Godt gået!'];
+function celebrate(who,m,date){
+  const km=(m/1000).toLocaleString('da-DK',{maximumFractionDigits:2});
+  const msg=MSGS[Math.floor(Math.random()*MSGS.length)];
+  toast(msg,who+' svømmede '+m+' m ('+km+' km)');
+  confettiBurst();
+  // milepæls-drys hvis rundt km-tal rammes
+}
+function toast(main,sub){
+  const t=document.getElementById('toast');
+  t.innerHTML=main+(sub?'<div class="t-sub">'+sub+'</div>':'');
+  t.classList.add('show');clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function confettiBurst(){
+  const box=document.getElementById('confetti');
+  const cols=['#1a4fd6','#0c7cb8','#0f3aa8','#a9dcf5','#e23b46','#082446'];
+  for(let i=0;i<90;i++){
+    const el=document.createElement('div');el.className='conf';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=cols[Math.floor(Math.random()*cols.length)];
+    el.style.borderRadius=Math.random()<.4?'50%':'2px';
+    const dur=2200+Math.random()*1400,delay=Math.random()*250,x=(Math.random()*2-1)*160,rot=Math.random()*720-360;
+    el.animate([
+      {transform:'translate(0,0) rotate(0deg)',opacity:1},
+      {transform:'translate('+x+'px,'+(window.innerHeight+60)+'px) rotate('+rot+'deg)',opacity:1,offset:.9},
+      {transform:'translate('+x+'px,'+(window.innerHeight+60)+'px) rotate('+rot+'deg)',opacity:0}
+    ],{duration:dur,delay:delay,easing:'cubic-bezier(.2,.6,.4,1)'});
+    box.appendChild(el);setTimeout(()=>el.remove(),dur+delay+80);
+  }
+}
+
+/* ---------- PWA manifest (så den kan installeres som app) ---------- */
+(function(){
+  const icon="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231a4fd6'/%3E%3Ccircle cx='66' cy='58' r='16' fill='%23fff'/%3E%3Cpath d='M22 104c16-12 28 8 44 8s28-20 44-8 28 8 44 8' stroke='%23fff' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M22 130c16-12 28 8 44 8s28-20 44-8 28 8 44 8' stroke='%23a9dcf5' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M78 64l40 16' stroke='%23fff' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E";
+  const mani={name:'Svømmeklubben · Line & Linda',short_name:'Svømmeklub',display:'standalone',orientation:'portrait',
+    background_color:'#dff1fb',theme_color:'#1a4fd6',start_url:'.',scope:'.',
+    icons:[{src:icon,sizes:'180x180',type:'image/svg+xml',purpose:'any'},{src:icon,sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}]};
+  const blob=new Blob([JSON.stringify(mani)],{type:'application/manifest+json'});
+  const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(blob);document.head.appendChild(l);
+})();
+
+/* ---------- init ---------- */
+document.getElementById('in-date').value=todayStr();
+renderAll();
+setInterval(renderCountdown,1000);
+initSync();
+</script>
+</body>
+</html>
