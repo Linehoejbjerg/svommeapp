@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Svømmeklubben · Line & Linda</title>
 <!-- App / hjemmeskærm -->
 <meta name="theme-color" content="#1a4fd6">
@@ -26,6 +26,8 @@
     --linda:#0c7cb8;        /* azur/havblå – Linda */
     --deep:#082446;         /* mørkeblå */
     --red:#e23b46;          /* røde detaljer */
+    --sinceblue:#0145F2;    /* dage-siden bar (under 30 dage) */
+    --green:#12924d;        /* gennemført */
     --muted:#5a7592;
     --shadow:5px 5px 0 var(--ink);
     --shadow-sm:3px 3px 0 var(--ink);
@@ -95,7 +97,7 @@
 
   /* inputs */
   input[type=text],input[type=number],input[type=date],input[type=datetime-local],input[type=time],select{
-    font-family:var(--sans);font-size:15px;padding:11px 12px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink);width:100%;font-weight:600;height:46px}
+    font-family:var(--sans);font-size:16px;padding:12px 12px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink);width:100%;font-weight:600;height:48px}
   input:focus,select:focus{outline:none;box-shadow:var(--shadow-sm)}
   label.fld{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--ink);margin:0 0 5px;text-transform:uppercase}
   .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -147,9 +149,12 @@
   .callegend .dot.linda{background:var(--linda)}
 
   /* dage siden sidste tur */
-  .since-bar{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--card);border:3px solid var(--ink);border-left:10px solid var(--red);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow-sm);font-size:16px;font-weight:600;color:var(--ink)}
-  .since-bar svg{width:26px;height:26px;flex:none;color:var(--red)}
-  .since-bar b{font-family:'Archivo Black',var(--sans);font-weight:400;font-size:24px;color:var(--red);margin-right:4px}
+  .since-bar{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--card);border:3px solid var(--ink);border-left:10px solid var(--sinceblue);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow-sm);font-size:16px;font-weight:600;color:var(--ink)}
+  .since-bar svg{width:26px;height:26px;flex:none;color:var(--sinceblue)}
+  .since-bar b{font-family:'Archivo Black',var(--sans);font-weight:400;font-size:24px;color:var(--sinceblue);margin-right:4px}
+  .since-bar.warn{border-left-color:var(--red)}
+  .since-bar.warn svg{color:var(--red)}
+  .since-bar.warn b{color:var(--red)}
 
   /* countdown */
   .cd-next{font-size:15px;font-weight:700;color:var(--deep);margin-bottom:14px}
@@ -175,6 +180,15 @@
   .tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;border:2px solid var(--ink);white-space:nowrap}
   .tag.line{background:var(--cobalt);color:#fff}
   .tag.linda{background:var(--linda);color:#fff}
+  .tag.done{background:var(--green);color:#fff}
+  .tag.upcoming{background:var(--cobalt);color:#fff}
+  /* aftale-deltagere + jeg vil med */
+  .appt-meta{font-size:12px;color:var(--muted);font-weight:600;margin-top:3px}
+  .appt-meta b{color:var(--ink)}
+  .join-btn{border:2.5px solid var(--ink);background:var(--acc);color:var(--ink);padding:8px 12px;border-radius:7px;font-weight:700;font-size:12.5px;box-shadow:var(--shadow-sm);white-space:nowrap;margin-top:6px}
+  .join-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+  .appt-hint{font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 0}
+  .appt-hint b{color:var(--cobalt)}
   .log .ldate{font-size:14px;font-weight:600;flex:1}
   .log .lmeter{font-size:15px;font-weight:700;color:var(--deep)}
   .log .del{background:transparent;border:none;color:var(--muted);font-size:16px;font-weight:700;padding:3px 8px;border-radius:6px}
@@ -195,12 +209,65 @@
     .wrap{padding:0 14px 60px}
     .card{padding:18px 16px}
     .card h3{font-size:19px}
+    .card-head{gap:10px;margin-bottom:12px}
+    .card-head .ic{height:38px;width:38px}
     .row{gap:10px}
     .row>div{min-width:100%!important;flex:1 1 100%!important}
-    .topbar-inner{gap:10px;padding:9px 14px}
-    .brand svg{height:32px}
-    .brand-txt{font-size:17px}
-    .rightbar{width:100%;justify-content:space-between}
+
+    /* topbar: kompakt to-rækkers layout */
+    .topbar-inner{gap:8px;padding:8px 14px}
+    .brand svg{height:30px}
+    .brand-txt{font-size:16px}
+    .brand-txt small{font-size:9px;letter-spacing:.12em}
+    .rightbar{width:100%;justify-content:space-between;gap:8px}
+    .userswitch{gap:5px}
+    .userswitch .lbl{font-size:9px}
+    .userswitch button{padding:9px 14px;font-size:14px;min-height:40px}
+    .sync-pill{padding:8px 10px}
+
+    /* hero: fylder mindre – KPI'er kommer hurtigere frem */
+    .hero{padding:18px 0 4px}
+    .hero .kicker{font-size:10.5px;letter-spacing:.22em}
+    .hero h1{font-size:clamp(44px,15vw,72px);margin:4px 0}
+    .hero .sub{font-size:13.5px}
+    .hero-illus{margin:8px 0 0}
+    .hero-illus svg{height:72px}
+
+    /* KPI'er: undgå overløb af store tal */
+    .kpis{gap:12px;margin-top:18px}
+    .kpi{padding:15px 13px}
+    .kpi .num{font-size:32px}
+    .kpi .lab{font-size:10px;letter-spacing:.08em}
+    .kpi .unit{font-size:12px}
+
+    .grid{gap:16px;margin-top:18px}
+    .since-bar{font-size:15px;padding:13px 15px;gap:10px}
+    .since-bar b{font-size:22px}
+
+    /* streaks side om side men luftigere */
+    .streakwrap{gap:10px}
+    .streakbox{padding:12px 8px}
+    .streakbox .big{font-size:30px}
+
+    /* større tap-mål i logs/lister */
+    ul.log li{padding:13px 4px;gap:10px}
+    .log .del{font-size:20px;padding:8px 12px;min-height:40px;min-width:40px}
+    .log .ldate{font-size:13.5px}
+    .calbar button{width:42px;height:42px}
+    .cell .dnum{font-size:11px}
+    .btn{padding:14px 18px}
+
+    /* aftale-dato: kompakt kalender-felt i stedet for fuld bredde */
+    .when-fld{min-width:0!important;flex:1 1 100%!important}
+    .when-fld input[type=datetime-local]{width:auto;max-width:100%;min-width:200px;display:inline-block}
+    .join-btn{width:100%;margin-top:8px;padding:11px}
+  }
+
+  /* meget små telefoner */
+  @media(max-width:360px){
+    .kpis{grid-template-columns:1fr}
+    .kpi .num{font-size:34px}
+    .hero h1{font-size:42px}
   }
 
   footer{text-align:center;margin-top:34px;font-size:12px;color:var(--muted);font-weight:600}
@@ -238,9 +305,8 @@
       <div class="lane" style="top:86%"></div>
     </div>
     <div class="hero-inner">
-      <div class="kicker">Baneopmåling · en tur ad gangen</div>
       <h1>Op at <span>svømme</span></h1>
-      <div class="sub">Kryds af hver gang I har svømmet — så fejrer vi det.</div>
+      <div class="sub">Line og Linda på tur til svømmehallen</div>
       <div class="hero-illus">
         <svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="40" cy="20" r="8" fill="#1a4fd6" stroke="#082446" stroke-width="2.5"/>
@@ -312,12 +378,13 @@
           <label class="fld">Aftale</label>
           <input type="text" id="ap-title" placeholder="fx Holdtræning i svømmehallen">
         </div>
-        <div style="flex:1.4;min-width:180px">
+        <div class="when-fld" style="flex:1.4;min-width:180px">
           <label class="fld">Hvornår</label>
           <input type="datetime-local" id="ap-when">
         </div>
       </div>
       <button class="btn full" onclick="addAppt()" style="background:var(--linda)">Tilføj aftale</button>
+      <p class="appt-hint">Aftalen oprettes som <b id="appt-creator">Line</b> — den anden kan trykke "Jeg vil med".</p>
       <ul class="log" id="appt-list" style="margin-top:14px;max-height:none"></ul>
     </section>
 
@@ -421,8 +488,23 @@ let sb=null,remoteTimer=null,applyingRemote=false;
 
 function uid(){return Math.random().toString(36).slice(2,9)}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function defaultState(){return{currentUser:'Line',swims:[],appts:[]}}
-function migrate(raw){const d=Object.assign(defaultState(),raw||{});if(!Array.isArray(d.swims))d.swims=[];if(!Array.isArray(d.appts))d.appts=[];return d}
+function defaultState(){return{currentUser:'Line',swims:[],appts:[],records:{Line:0,Linda:0}}}
+function other(name){return name==='Line'?'Linda':'Line'}
+function migrate(raw){
+  const d=Object.assign(defaultState(),raw||{});
+  if(!Array.isArray(d.swims))d.swims=[];
+  if(!Array.isArray(d.appts))d.appts=[];
+  // gamle aftaler mangler opretter/deltager – antag fælles aftale oprettet af Line
+  d.appts=d.appts.map(a=>({
+    id:a.id,title:a.title,when:a.when,
+    by:a.by||'Line',
+    withPartner:a.withPartner!==undefined?a.withPartner:true
+  }));
+  if(!d.records||typeof d.records!=='object')d.records={Line:0,Linda:0};
+  if(typeof d.records.Line!=='number')d.records.Line=0;
+  if(typeof d.records.Linda!=='number')d.records.Linda=0;
+  return d;
+}
 function load(){try{return migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){return defaultState()}}
 let state=load();
 let whoPick=state.currentUser;
@@ -454,10 +536,11 @@ function scheduleRemoteSave(){
 }
 
 /* ---------- user / who ---------- */
-function setUser(u){state.currentUser=u;whoPick=u;save();renderUser()}
+function setUser(u){state.currentUser=u;whoPick=u;save();renderUser();renderAppts()}
 function pickWho(w){whoPick=w;renderWho()}
 function renderUser(){
   document.querySelectorAll('.userswitch button').forEach(b=>b.classList.toggle('active',b.dataset.u===state.currentUser));
+  const cr=document.getElementById('appt-creator');if(cr)cr.textContent=state.currentUser;
   renderWho();
 }
 function renderWho(){document.querySelectorAll('#whopick button').forEach(b=>b.classList.toggle('on',b.dataset.w===whoPick))}
@@ -481,10 +564,17 @@ function addAppt(){
   const when=document.getElementById('ap-when').value;
   if(!title){toast('Skriv en titel på aftalen');return}
   if(!when){toast('Vælg dato og tid');return}
-  state.appts.push({id:uid(),title:title,when:when});
+  state.appts.push({id:uid(),title:title,when:when,by:state.currentUser,withPartner:false});
   save();
   document.getElementById('ap-title').value='';document.getElementById('ap-when').value='';
   renderAppts();renderCountdown();
+  toast('Aftale oprettet',state.currentUser+' — '+other(state.currentUser)+' kan sige "jeg vil med"');
+}
+function joinAppt(id){
+  const a=state.appts.find(x=>x.id===id);if(!a)return;
+  if(state.currentUser===a.by){toast('Du har selv oprettet aftalen');return}
+  a.withPartner=true;save();renderAppts();renderCountdown();
+  toast(state.currentUser+' tager med!','Aftale: '+a.title);
 }
 function delAppt(id){state.appts=state.appts.filter(a=>a.id!==id);save();renderAppts();renderCountdown()}
 function nextAppt(){
@@ -501,9 +591,22 @@ function renderAppts(){
   rows.forEach(a=>{
     const past=new Date(a.when).getTime()<now;
     const li=document.createElement('li');
-    li.style.opacity=past?'.5':'1';
-    li.innerHTML='<span class="tag" style="background:'+(past?'#9db6cc':'var(--cobalt)')+';color:#fff">'+(past?'Overstået':'Kommende')+'</span>'
-      +'<span class="ldate"><b>'+escapeHtml(a.title)+'</b><br><span style="font-size:12px;color:var(--muted);font-weight:600">'+fmtWhen(a.when)+'</span></span>'
+    li.style.opacity=past?'.55':'1';
+    li.style.alignItems='flex-start';
+    // deltagerlinje
+    let meta='<b>'+escapeHtml(a.by)+'</b> har oprettet';
+    if(a.withPartner)meta+=' · <b>'+escapeHtml(other(a.by))+'</b> tager med';
+    else meta+=' · kun '+escapeHtml(a.by)+' indtil videre';
+    // jeg-vil-med knap: kun for den anden person, kommende aftale, ikke allerede med
+    let joinBtn='';
+    if(!past && !a.withPartner && state.currentUser===other(a.by)){
+      joinBtn='<button class="join-btn" onclick="joinAppt(\''+a.id+'\')">Jeg vil med</button>';
+    }
+    const tag=past?'<span class="tag done">Gennemført</span>':'<span class="tag upcoming">Kommende</span>';
+    li.innerHTML=tag
+      +'<span class="ldate" style="flex:1"><b>'+escapeHtml(a.title)+'</b>'
+        +'<br><span style="font-size:12px;color:var(--muted);font-weight:600">'+fmtWhen(a.when)+'</span>'
+        +'<div class="appt-meta">'+meta+'</div>'+joinBtn+'</span>'
       +'<button class="del" title="Slet" onclick="delAppt(\''+a.id+'\')">×</button>';
     ul.appendChild(li);
   });
@@ -537,15 +640,19 @@ function daysSinceLast(){
 }
 function renderSince(){
   const el=document.getElementById('kpi-since');if(!el)return;
+  const bar=document.getElementById('since-bar');
   const r=daysSinceLast();
-  if(!r){el.textContent='—';document.getElementById('kpi-since-sub').textContent='ingen ture endnu';return}
+  if(!r){el.textContent='—';document.getElementById('kpi-since-sub').textContent='ingen ture endnu';if(bar)bar.classList.remove('warn');return}
   el.textContent=r.days;
-  document.getElementById('kpi-since-sub').textContent=r.days===0?'svømmet i dag!':(r.days===1?'dag siden sidste tur':'dage siden sidste tur');
+  document.getElementById('kpi-since-sub').textContent=r.days===0?'svømmet i dag!':'dage siden sidste tur';
+  if(bar)bar.classList.toggle('warn',r.days>30);
 }
 
 /* ---------- calc ---------- */
 function totalM(who){return state.swims.filter(s=>!who||s.who===who).reduce((a,s)=>a+(s.meters||0),0)}
 function tripCount(who){return state.swims.filter(s=>!who||s.who===who).length}
+/* Antal gange afsted: begge samme dag = 1 tur (tæller unikke svømmedage) */
+function outingCount(){return new Set(state.swims.map(s=>s.date)).size}
 function fmtKm(m){return (m/1000).toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:2})}
 
 /* Streak = uger i træk med mindst én svømmetur (uge starter mandag) */
@@ -575,14 +682,19 @@ function renderKPIs(){
   document.getElementById('kpi-total-m').textContent=totalM().toLocaleString('da-DK');
   document.getElementById('kpi-line-trips').textContent=tripCount('Line');
   document.getElementById('kpi-linda-trips').textContent=tripCount('Linda');
-  document.getElementById('kpi-total-trips').textContent=tripCount();
+  document.getElementById('kpi-total-trips').textContent=outingCount();
 }
 function renderStreaks(){
   const l=streaks('Line'),d=streaks('Linda');
+  // gem rekord permanent – falder aldrig, selv hvis ture slettes
+  let changed=false;
+  if(l.best>state.records.Line){state.records.Line=l.best;changed=true}
+  if(d.best>state.records.Linda){state.records.Linda=d.best;changed=true}
+  if(changed)save();
   document.getElementById('streak-line').textContent=l.cur;
-  document.getElementById('streak-line-best').textContent=l.best;
+  document.getElementById('streak-line-best').textContent=state.records.Line;
   document.getElementById('streak-linda').textContent=d.cur;
-  document.getElementById('streak-linda-best').textContent=d.best;
+  document.getElementById('streak-linda-best').textContent=state.records.Linda;
 }
 const MONTHS=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
 function renderCal(){
