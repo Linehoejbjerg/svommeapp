@@ -28,6 +28,7 @@
     --red:#e23b46;          /* røde detaljer */
     --sinceblue:#0145F2;    /* dage-siden bar (under 30 dage) */
     --green:#12924d;        /* gennemført */
+    --orange:#FF6A00;       /* pang orange – gæstebog */
     --muted:#5a7592;
     --shadow:5px 5px 0 var(--ink);
     --shadow-sm:3px 3px 0 var(--ink);
@@ -125,6 +126,21 @@
   .streakbox.linda .big{color:var(--linda)}
   .streakbox .small{font-size:11px;color:var(--muted);font-weight:600}
 
+  /* stats */
+  .statwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .statcol{border:2.5px solid var(--ink);border-radius:9px;padding:14px;background:var(--card-alt)}
+  .statcol.line{border-top:7px solid var(--cobalt)}
+  .statcol.linda{border-top:7px solid var(--linda)}
+  .statcol .who{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .statrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-top:2px solid #e3eef7}
+  .statrow:first-of-type{border-top:none}
+  .statrow .sl{font-size:12px;font-weight:600;color:var(--muted)}
+  .statrow .sv{font-family:'Archivo Black',var(--sans);font-weight:400;font-size:20px;color:var(--deep);white-space:nowrap}
+  .statcol.line .sv{color:var(--cobalt)}
+  .statcol.linda .sv{color:var(--linda)}
+  .statrow .sv.rec{color:var(--green)}
+  @media(max-width:560px){.statwrap{grid-template-columns:1fr}.statrow .sv{font-size:18px}}
+
   /* calendar */
   .calbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .calbar .mlabel{font-size:18px;font-weight:700;text-transform:capitalize}
@@ -136,6 +152,16 @@
   .cell:hover{border-color:var(--ink)}
   .cell.empty{border:none;background:transparent;cursor:default}
   .cell.today{border-color:var(--ink);box-shadow:var(--shadow-sm)}
+  .cell.done{background:#a7e3bf;border-color:var(--green)}
+  .cell.done .dnum{color:#08351d}
+  /* muligheds-chips i kalenderen */
+  .avchips{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px}
+  .avchip{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--ink);font-size:8.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:#fff;line-height:1}
+  .avchip.line{background:var(--cobalt)}
+  .avchip.linda{background:var(--linda)}
+  .avchip.both{background:var(--green)}
+  .lg-swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--ink);vertical-align:-2px}
+  .lg-swatch.done{background:#a7e3bf;border-color:var(--green)}
   .cell .dnum{font-size:12px;font-weight:700}
   .cell .dots{display:flex;gap:3px;margin-top:auto;margin-bottom:3px;flex-wrap:wrap;justify-content:center}
   .cell .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
@@ -190,6 +216,12 @@
   .appt-hint{font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 0}
   .appt-hint b{color:var(--cobalt)}
   .log .ldate{font-size:14px;font-weight:600;flex:1}
+  .log .ltime{font-size:11.5px;font-weight:600;color:var(--muted)}
+  ul.log li.cheerable{cursor:pointer;border-radius:8px}
+  ul.log li.cheerable:hover{background:#eaf6fe}
+  .star{width:13px;height:13px;vertical-align:-2px;flex:none}
+  .cheer-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#b7791f}
+  .cheer-hint{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted)}
   .log .lmeter{font-size:15px;font-weight:700;color:var(--deep)}
   .log .del{background:transparent;border:none;color:var(--muted);font-size:16px;font-weight:700;padding:3px 8px;border-radius:6px}
   .log .del:hover{background:#ffe0e2;color:var(--red)}
@@ -203,6 +235,40 @@
     font-size:17px;font-weight:700;box-shadow:var(--shadow);opacity:0;transition:.35s;text-align:center;max-width:90vw}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   #toast .t-sub{font-size:13px;font-weight:600;opacity:.85;margin-top:3px}
+
+  /* ---------- dag-ark (modal) ---------- */
+  .sheet-overlay{position:fixed;inset:0;background:rgba(8,36,70,.45);z-index:2500;display:none;align-items:flex-end;justify-content:center}
+  .sheet-overlay.show{display:flex}
+  .sheet{background:var(--card);border:3px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 -6px 0 var(--ink);width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .sheet-head h3{font-size:22px;margin:0;color:var(--deep);text-transform:capitalize}
+  .sheet-x{border:2.5px solid var(--ink);background:#fff;border-radius:7px;width:38px;height:38px;font-size:20px;font-weight:700;box-shadow:var(--shadow-sm);color:var(--ink);flex:none}
+  .ds-sec{margin-top:16px}
+  .ds-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+  .ds-lbl b{color:var(--cobalt)}
+  .slotpick{display:flex;gap:8px;flex-wrap:wrap}
+  .slotpick button{flex:1;min-width:92px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);padding:12px 8px;border-radius:8px;font-weight:700;font-size:14px;box-shadow:var(--shadow-sm)}
+  .slotpick button.on{background:var(--sinceblue);color:#fff}
+  .ds-av-row,.ds-swim{font-size:13.5px;font-weight:600;color:var(--ink);padding:4px 0}
+  .ds-av-row.line b,.ds-swim.line b{color:var(--cobalt)}
+  .ds-av-row.linda b,.ds-swim.linda b{color:var(--linda)}
+  @media(min-width:600px){.sheet-overlay{align-items:center}.sheet{border-radius:16px;box-shadow:var(--shadow)}}
+
+  /* ---------- tekstfelt (gæstebog) ---------- */
+  textarea{font-family:var(--sans);font-size:16px;padding:12px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink);width:100%;font-weight:500;line-height:1.4;resize:vertical;min-height:84px}
+  textarea:focus{outline:none;box-shadow:var(--shadow-sm)}
+
+  /* ---------- gæstebog (pang orange) ---------- */
+  .card.guest{background:var(--orange);border-color:var(--ink)}
+  .card.guest h3{color:#fff}
+  .card.guest .stat{color:#fff;opacity:.95}
+  .card.guest label.fld{color:#fff}
+  .card.guest .card-head .ic{background:#fff}
+  .guest-btn{background:var(--ink);color:#fff}
+  .card.guest ul.log{background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:4px 14px;margin-top:14px}
+  .card.guest ul.log li{border-bottom-color:#f0d6c0}
+  .card.guest .gb-msg{font-size:13.5px;font-weight:500;color:var(--ink);white-space:pre-wrap}
+  .card.guest .empty-note{color:var(--muted)}
 
   /* ---------- mobil finpuds ---------- */
   @media(max-width:560px){
@@ -408,9 +474,13 @@
           <label class="fld">Meter svømmet</label>
           <input type="number" id="in-meters" min="1" step="25" placeholder="fx 1000">
         </div>
+        <div>
+          <label class="fld">Tid (valgfri)</label>
+          <input type="text" id="in-time" inputmode="numeric" placeholder="mm:ss · fx 18:30">
+        </div>
       </div>
       <button class="btn full" onclick="addSwim()">Registrér &amp; fejr</button>
-      <p class="stat" style="margin-top:12px">Tip: 1000 m = 1 km. Vælg dato hvis det ikke var i dag.</p>
+      <p class="stat" style="margin-top:12px">Tip: 1000 m = 1 km. Tid som mm:ss (fx 18:30) bruges til tempo pr. 100 m.</p>
     </section>
 
     <!-- Streaks -->
@@ -434,6 +504,29 @@
       </div>
     </section>
 
+    <!-- Stats -->
+    <section class="card full">
+      <div class="card-head">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#082446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h3>Stats</h3>
+      </div>
+      <p class="stat" style="margin:-6px 0 14px">Tempo og rekorder pr. person. Tempo beregnes ud fra ture med registreret tid.</p>
+      <div class="statwrap">
+        <div class="statcol line">
+          <div class="who">Line</div>
+          <div class="statrow"><span class="sl">Gns. tid / 100 m</span><span class="sv" id="stat-line-avg">—</span></div>
+          <div class="statrow"><span class="sl">Rekord / 100 m</span><span class="sv rec" id="stat-line-best">—</span></div>
+          <div class="statrow"><span class="sl">Længste distance</span><span class="sv" id="stat-line-long">—</span></div>
+        </div>
+        <div class="statcol linda">
+          <div class="who">Linda</div>
+          <div class="statrow"><span class="sl">Gns. tid / 100 m</span><span class="sv" id="stat-linda-avg">—</span></div>
+          <div class="statrow"><span class="sl">Rekord / 100 m</span><span class="sv rec" id="stat-linda-best">—</span></div>
+          <div class="statrow"><span class="sl">Længste distance</span><span class="sv" id="stat-linda-long">—</span></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Kalender -->
     <section class="card full">
       <div class="card-head">
@@ -450,7 +543,9 @@
       <div class="callegend">
         <span><span class="dot line"></span> Line</span>
         <span><span class="dot linda"></span> Linda</span>
-        <span style="color:var(--muted)">Klik på en dag for at tilføje en tur</span>
+        <span><span class="lg-swatch done"></span> Gennemført</span>
+        <span><span class="avchip both">D</span>/<span class="avchip both">E</span>/<span class="avchip both">A</span> Mulighed: dag / eftermiddag / aften</span>
+        <span style="color:var(--muted)">Klik på en dag for at markere mulighed eller registrere en tur</span>
       </div>
     </section>
 
@@ -462,9 +557,55 @@
       </div>
       <ul class="log" id="log-list"></ul>
     </section>
+
+    <!-- Gæstebog -->
+    <section class="card full guest">
+      <div class="card-head">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#082446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/></svg></div>
+        <h3>Gæstebog</h3>
+      </div>
+      <p class="stat" style="margin:-6px 0 14px">En hilsen fra alle der kigger forbi svømmeklubben.</p>
+      <div class="row">
+        <div style="flex:1;min-width:120px">
+          <label class="fld">Dit navn</label>
+          <input type="text" id="gb-name" placeholder="fx Mor">
+        </div>
+      </div>
+      <label class="fld">Hilsen</label>
+      <textarea id="gb-msg" rows="3" placeholder="Tak fordi du besøgte vores svømmeklub. Skriv det mest motiverende du kan komme i tanke om, så vi kan få fart under fødderne næste gang vi svømmer"></textarea>
+      <button class="btn full guest-btn" onclick="addGuest()">Skriv i gæstebogen</button>
+      <ul class="log" id="gb-list" style="margin-top:14px;max-height:none"></ul>
+    </section>
   </div>
 
   <footer>Svømmeklubben · Line &amp; Linda · data synkroniseres når live-synk er slået til</footer>
+</div>
+
+<!-- Dag-ark: muligheder + registrering -->
+<div id="daysheet" class="sheet-overlay" onclick="if(event.target===this)closeDay()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="ds-title">—</h3>
+      <button class="sheet-x" onclick="closeDay()" aria-label="Luk">×</button>
+    </div>
+    <div class="ds-sec">
+      <div class="ds-lbl">Marker mulighed for at svømme — <b id="ds-user">Line</b></div>
+      <div class="slotpick" id="ds-slots">
+        <button data-slot="dag" onclick="toggleAvail('dag')">Dag</button>
+        <button data-slot="eftermiddag" onclick="toggleAvail('eftermiddag')">Eftermiddag</button>
+        <button data-slot="aften" onclick="toggleAvail('aften')">Aften</button>
+      </div>
+    </div>
+    <div class="ds-sec">
+      <div class="ds-lbl">Registrér svømmetur</div>
+      <div class="row">
+        <div><label class="fld">Meter</label><input type="number" id="ds-meters" min="1" step="25" placeholder="fx 1000"></div>
+        <div><label class="fld">Tid (valgfri)</label><input type="text" id="ds-time" inputmode="numeric" placeholder="mm:ss"></div>
+      </div>
+      <button class="btn full" onclick="daySwim()">Registrér &amp; fejr</button>
+    </div>
+    <div class="ds-sec" id="ds-existing"></div>
+  </div>
 </div>
 
 <div id="confetti"></div>
@@ -488,7 +629,28 @@ let sb=null,remoteTimer=null,applyingRemote=false;
 
 function uid(){return Math.random().toString(36).slice(2,9)}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function defaultState(){return{currentUser:'Line',swims:[],appts:[],records:{Line:0,Linda:0}}}
+/* tid: parse mm:ss (eller rene minutter) → sekunder; format sekunder → m:ss */
+function parseTime(str){
+  if(str==null)return null;
+  str=String(str).trim();if(!str)return null;
+  if(str.indexOf(':')>-1){
+    const p=str.split(':').map(x=>parseInt(x,10));
+    if(p.some(isNaN))return null;
+    let secs;
+    if(p.length===2)secs=p[0]*60+p[1];        // mm:ss
+    else if(p.length===3)secs=p[0]*3600+p[1]*60+p[2]; // h:mm:ss
+    else return null;
+    return secs>0?secs:null;
+  }
+  const n=parseInt(str,10);                    // rene tal = minutter
+  return (!isNaN(n)&&n>0)?n*60:null;
+}
+function fmtTime(secs){
+  if(secs==null)return '—';
+  const s=Math.round(secs);const m=Math.floor(s/60);const r=s%60;
+  return m+':'+String(r).padStart(2,'0');
+}
+function defaultState(){return{currentUser:'Line',swims:[],appts:[],records:{Line:0,Linda:0},avail:[],guestbook:[]}}
 function other(name){return name==='Line'?'Linda':'Line'}
 function migrate(raw){
   const d=Object.assign(defaultState(),raw||{});
@@ -503,6 +665,8 @@ function migrate(raw){
   if(!d.records||typeof d.records!=='object')d.records={Line:0,Linda:0};
   if(typeof d.records.Line!=='number')d.records.Line=0;
   if(typeof d.records.Linda!=='number')d.records.Linda=0;
+  if(!Array.isArray(d.avail))d.avail=[];
+  if(!Array.isArray(d.guestbook))d.guestbook=[];
   return d;
 }
 function load(){try{return migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){return defaultState()}}
@@ -515,7 +679,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(state));scheduleRemoteSa
 /* ---------- sync ---------- */
 function syncEnabled(){return /^https?:\/\//.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&window.supabase}
 function setSyncStatus(txt,cls){const el=document.getElementById('sync-status');if(el){el.textContent=txt;el.className='sync-pill '+cls}}
-function ingestRemote(d){applyingRemote=true;state=migrate(d);whoPick=state.currentUser;applyingRemote=false;localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function ingestRemote(d){applyingRemote=true;state=migrate(d);whoPick=state.currentUser;applyingRemote=false;localStorage.setItem(KEY,JSON.stringify(state));renderAll();checkIncomingCheers()}
 async function initSync(){
   if(!syncEnabled()){setSyncStatus('Kun lokal','local');return}
   try{
@@ -550,13 +714,43 @@ function addSwim(){
   const date=document.getElementById('in-date').value||todayStr();
   const m=parseInt(document.getElementById('in-meters').value,10);
   if(!m||m<=0){toast('Skriv antal meter først','fx 1000 m');return}
-  state.swims.push({id:uid(),who:whoPick,date:date,meters:m});
+  const timeRaw=document.getElementById('in-time').value.trim();
+  let secs=null;
+  if(timeRaw){secs=parseTime(timeRaw);if(secs==null){toast('Tid skal være mm:ss','fx 18:30');return}}
+  const rec={id:uid(),who:whoPick,date:date,meters:m};
+  if(secs!=null)rec.secs=secs;
+  state.swims.push(rec);
   save();
   document.getElementById('in-meters').value='';
+  document.getElementById('in-time').value='';
   renderAll();
   celebrate(whoPick,m,date);
 }
 function delSwim(id){state.swims=state.swims.filter(s=>s.id!==id);save();renderAll()}
+
+/* ---------- ros (kudos) ---------- */
+const STAR_FILLED='<svg class="star" viewBox="0 0 24 24" fill="#f5a623" stroke="#082446" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.3 1.4-6.3L3 9.4l6.4-.6z"/></svg>';
+const STAR_OUTLINE='<svg class="star" viewBox="0 0 24 24" fill="none" stroke="#5a7592" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.3 1.4-6.3L3 9.4l6.4-.6z"/></svg>';
+function cheerSwim(id){
+  const s=state.swims.find(x=>x.id===id);if(!s)return;
+  if(s.who===state.currentUser){toast('Det er din egen tur','Du kan give '+other(state.currentUser)+' ros');return}
+  if(s.cheer){toast('Du har allerede givet ros','til denne tur');return}
+  s.cheer={by:state.currentUser,at:Date.now(),seen:false};
+  save();renderLog();
+  confettiBurst();
+  toast('Du gav '+s.who+' ros!',s.meters+' m d. '+fmtDate(s.date));
+}
+/* fyrer konfetti + besked hvis den anden har rost mine ture mens jeg var væk */
+function checkIncomingCheers(){
+  const mine=state.swims.filter(s=>s.who===state.currentUser&&s.cheer&&!s.cheer.seen);
+  if(!mine.length)return;
+  mine.forEach(s=>{s.cheer.seen=true});
+  save();
+  const by=mine[0].cheer.by;
+  const extra=mine.length>1?(' — '+mine.length+' ture'):'';
+  confettiBurst();
+  toast(by+' gav dig ros!'+extra,'Godt svømmet — op på hesten igen');
+}
 
 /* ---------- aftaler ---------- */
 function addAppt(){
@@ -653,6 +847,31 @@ function totalM(who){return state.swims.filter(s=>!who||s.who===who).reduce((a,s
 function tripCount(who){return state.swims.filter(s=>!who||s.who===who).length}
 /* Antal gange afsted: begge samme dag = 1 tur (tæller unikke svømmedage) */
 function outingCount(){return new Set(state.swims.map(s=>s.date)).size}
+
+/* ---------- stats (tempo pr. 100 m + længste distance) ---------- */
+function timedSwims(who){return state.swims.filter(s=>s.who===who&&s.secs>0&&s.meters>0)}
+function avgPer100(who){
+  const ts=timedSwims(who);if(!ts.length)return null;
+  const secs=ts.reduce((a,s)=>a+s.secs,0),m=ts.reduce((a,s)=>a+s.meters,0);
+  return m>0?secs/m*100:null;
+}
+function bestPer100(who){
+  const ts=timedSwims(who);if(!ts.length)return null;
+  return Math.min(...ts.map(s=>s.secs/s.meters*100));
+}
+function longestDist(who){
+  const ms=state.swims.filter(s=>s.who===who).map(s=>s.meters||0);
+  return ms.length?Math.max(...ms):null;
+}
+function renderStats(){
+  ['Line','Linda'].forEach(w=>{
+    const key=w.toLowerCase();
+    document.getElementById('stat-'+key+'-avg').textContent=fmtTime(avgPer100(w));
+    document.getElementById('stat-'+key+'-best').textContent=fmtTime(bestPer100(w));
+    const lng=longestDist(w);
+    document.getElementById('stat-'+key+'-long').textContent=lng!=null?lng.toLocaleString('da-DK')+' m':'—';
+  });
+}
 function fmtKm(m){return (m/1000).toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:2})}
 
 /* Streak = uger i træk med mindst én svømmetur (uge starter mandag) */
@@ -707,21 +926,101 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const ds=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     const sw=state.swims.filter(s=>s.date===ds);
-    const c=document.createElement('div');c.className='cell'+(ds===todayStr()?' today':'');
+    const av=state.avail.filter(a=>a.date===ds);
+    const c=document.createElement('div');c.className='cell'+(ds===todayStr()?' today':'')+(sw.length?' done':'');
     let dots='';const mTot=sw.reduce((a,s)=>a+s.meters,0);
     if(sw.some(s=>s.who==='Line'))dots+='<span class="dot line"></span>';
     if(sw.some(s=>s.who==='Linda'))dots+='<span class="dot linda"></span>';
-    c.innerHTML='<div class="dnum">'+d+'</div><div class="dots">'+dots+'</div>'+(mTot?'<div class="cm">'+mTot+'m</div>':'');
-    c.onclick=()=>calAdd(ds);
+    // muligheds-chips (kun når der ikke er svømmet endnu den dag)
+    let avHtml='';
+    if(av.length&&!sw.length){
+      let chips='';
+      ['dag','eftermiddag','aften'].forEach(sl=>{
+        const whos=av.filter(a=>a.slot===sl).map(a=>a.who);
+        if(!whos.length)return;
+        const cls=whos.length>1?'both':(whos[0]==='Line'?'line':'linda');
+        chips+='<span class="avchip '+cls+'" title="'+SLOT_LABEL[sl]+'">'+SLOT_LETTER[sl]+'</span>';
+      });
+      avHtml='<div class="avchips">'+chips+'</div>';
+    }
+    c.innerHTML='<div class="dnum">'+d+'</div>'+avHtml+'<div class="dots">'+dots+'</div>'+(mTot?'<div class="cm">'+mTot+'m</div>':'');
+    c.onclick=()=>openDay(ds);
     grid.appendChild(c);
   }
 }
 function calShift(n){calRef.setMonth(calRef.getMonth()+n);renderCal()}
-function calAdd(ds){
-  const m=prompt('Antal meter svømmet '+ds+' (som '+whoPick+'):');
-  if(m===null)return;const n=parseInt(m,10);
-  if(!n||n<=0){toast('Ugyldigt antal meter');return}
-  state.swims.push({id:uid(),who:whoPick,date:ds,meters:n});save();renderAll();celebrate(whoPick,n,ds);
+
+/* ---------- muligheder (availability) + dag-ark ---------- */
+const SLOTS=[['dag','Dag'],['eftermiddag','Eftermiddag'],['aften','Aften']];
+const SLOT_LABEL={dag:'Dag',eftermiddag:'Eftermiddag',aften:'Aften'};
+const SLOT_LETTER={dag:'D',eftermiddag:'E',aften:'A'};
+let dayRef=null;
+function hasAvail(ds,who,slot){return state.avail.some(a=>a.date===ds&&a.who===who&&a.slot===slot)}
+function toggleAvail(slot){
+  const ds=dayRef;if(!ds)return;const who=state.currentUser;
+  const i=state.avail.findIndex(a=>a.date===ds&&a.who===who&&a.slot===slot);
+  if(i>-1)state.avail.splice(i,1);else state.avail.push({date:ds,who:who,slot:slot});
+  save();renderCal();renderDaySheet();
+}
+function openDay(ds){dayRef=ds;document.getElementById('daysheet').classList.add('show');renderDaySheet()}
+function closeDay(){dayRef=null;document.getElementById('daysheet').classList.remove('show')}
+function renderDaySheet(){
+  if(!dayRef)return;
+  document.getElementById('ds-title').textContent=fmtDate(dayRef);
+  document.getElementById('ds-user').textContent=state.currentUser;
+  document.querySelectorAll('#ds-slots button').forEach(b=>b.classList.toggle('on',hasAvail(dayRef,state.currentUser,b.dataset.slot)));
+  let html='';
+  const av=state.avail.filter(a=>a.date===dayRef);
+  if(av.length){
+    html+='<div class="ds-lbl">Muligheder denne dag</div>';
+    ['Line','Linda'].forEach(w=>{
+      const slots=av.filter(a=>a.who===w).map(a=>SLOT_LABEL[a.slot]);
+      if(slots.length)html+='<div class="ds-av-row '+w.toLowerCase()+'"><b>'+w+'</b> kan: '+slots.join(', ')+'</div>';
+    });
+  }
+  const sw=state.swims.filter(s=>s.date===dayRef);
+  if(sw.length){
+    html+='<div class="ds-lbl" style="margin-top:12px">Svømmeture denne dag</div>';
+    sw.forEach(s=>{html+='<div class="ds-swim '+s.who.toLowerCase()+'"><b>'+s.who+'</b> '+s.meters+' m'+(s.secs>0?' · '+fmtTime(s.secs):'')+'</div>'});
+  }
+  document.getElementById('ds-existing').innerHTML=html;
+}
+function daySwim(){
+  if(!dayRef)return;
+  const m=parseInt(document.getElementById('ds-meters').value,10);
+  if(!m||m<=0){toast('Skriv antal meter først','fx 1000 m');return}
+  const timeRaw=document.getElementById('ds-time').value.trim();
+  let secs=null;
+  if(timeRaw){secs=parseTime(timeRaw);if(secs==null){toast('Tid skal være mm:ss','fx 18:30');return}}
+  const rec={id:uid(),who:state.currentUser,date:dayRef,meters:m};
+  if(secs!=null)rec.secs=secs;
+  state.swims.push(rec);save();
+  document.getElementById('ds-meters').value='';document.getElementById('ds-time').value='';
+  renderAll();celebrate(state.currentUser,m,dayRef);renderDaySheet();
+}
+
+/* ---------- gæstebog ---------- */
+function addGuest(){
+  const name=document.getElementById('gb-name').value.trim()||'Anonym';
+  const msg=document.getElementById('gb-msg').value.trim();
+  if(!msg){toast('Skriv en hilsen først');return}
+  state.guestbook.push({id:uid(),name:name,msg:msg,at:Date.now()});
+  save();
+  document.getElementById('gb-name').value='';document.getElementById('gb-msg').value='';
+  renderGuest();confettiBurst();
+  toast('Tak for hilsenen!',name);
+}
+function delGuest(id){state.guestbook=state.guestbook.filter(g=>g.id!==id);save();renderGuest()}
+function renderGuest(){
+  const ul=document.getElementById('gb-list');if(!ul)return;ul.innerHTML='';
+  const rows=[...state.guestbook].sort((a,b)=>(b.at||0)-(a.at||0));
+  if(!rows.length){ul.innerHTML='<li class="empty-note">Ingen hilsner endnu — vær den første.</li>';return}
+  rows.forEach(g=>{
+    const li=document.createElement('li');
+    li.innerHTML='<span class="ldate"><b>'+escapeHtml(g.name)+'</b><br><span class="gb-msg">'+escapeHtml(g.msg)+'</span></span>'
+      +'<button class="del" title="Slet" onclick="delGuest(\''+g.id+'\')">×</button>';
+    ul.appendChild(li);
+  });
 }
 function renderLog(){
   const ul=document.getElementById('log-list');ul.innerHTML='';
@@ -730,16 +1029,26 @@ function renderLog(){
   rows.forEach(s=>{
     const li=document.createElement('li');
     const cls=s.who==='Line'?'line':'linda';
+    let timeHtml='';
+    if(s.secs>0){
+      const pace=fmtTime(s.secs/s.meters*100);
+      timeHtml='<br><span class="ltime">'+fmtTime(s.secs)+' · '+pace+'/100m</span>';
+    }
+    const cheerable=s.who!==state.currentUser&&!s.cheer;
+    let cheerHtml='';
+    if(s.cheer)cheerHtml='<br><span class="cheer-badge">'+STAR_FILLED+' Ros fra '+escapeHtml(s.cheer.by)+'</span>';
+    else if(cheerable)cheerHtml='<br><span class="cheer-hint">'+STAR_OUTLINE+' Klik for at give ros</span>';
+    if(cheerable){li.className='cheerable';li.onclick=(e)=>{if(e.target.closest('.del'))return;cheerSwim(s.id)}}
     li.innerHTML='<span class="tag '+cls+'">'+s.who+'</span>'
-      +'<span class="ldate">'+fmtDate(s.date)+'</span>'
+      +'<span class="ldate">'+fmtDate(s.date)+timeHtml+cheerHtml+'</span>'
       +'<span class="lmeter">'+s.meters+' m</span>'
-      +'<button class="del" title="Slet" onclick="delSwim(\''+s.id+'\')">×</button>';
+      +'<button class="del" title="Slet" onclick="event.stopPropagation();delSwim(\''+s.id+'\')">×</button>';
     ul.appendChild(li);
   });
 }
 function fmtDate(ds){const[y,m,d]=ds.split('-').map(Number);return d+'. '+MONTHS[m-1]+' '+y}
 
-function renderAll(){renderUser();renderKPIs();renderSince();renderStreaks();renderCal();renderLog();renderAppts();renderCountdown()}
+function renderAll(){renderUser();renderKPIs();renderSince();renderStreaks();renderStats();renderCal();renderLog();renderAppts();renderCountdown();renderGuest()}
 
 /* ---------- celebrate ---------- */
 const MSGS=['Flot svømmet!','Sådan!','Endnu en tur i kassen!','I er i gang!','Baner banket af!','Vandhunde!','Godt gået!'];
@@ -786,6 +1095,7 @@ function confettiBurst(){
 /* ---------- init ---------- */
 document.getElementById('in-date').value=todayStr();
 renderAll();
+checkIncomingCheers();
 setInterval(renderCountdown,1000);
 initSync();
 </script>
